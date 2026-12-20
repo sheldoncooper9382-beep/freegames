@@ -2,6 +2,7 @@
 (function() {
   'use strict';
 
+  const neon = new URLSearchParams(location.search).get("edition") === "neon";
   const COLS = 10;
   const ROWS = 20;
   const LEVEL_LINES = 10;
@@ -324,10 +325,15 @@
     ctx.fillStyle = gradient;
     ctx.shadowColor = col.end + '88';
     ctx.shadowBlur = ghost ? 5 : 10;
-    ctx.fillRect(px, py, cellSize, cellSize);
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.strokeRect(px, py, cellSize, cellSize);
+    const pad = Math.max(1, cellSize * .045), size = cellSize - pad*2;
+    ctx.shadowBlur = ghost ? 3 : neon ? 18 : 6;
+    ctx.beginPath(); ctx.roundRect(px+pad,py+pad,size,size,cellSize*.13);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle=ghost?'rgba(255,255,255,.5)':'rgba(255,255,255,.34)';ctx.lineWidth=1;ctx.stroke();
+    if(!ghost){
+      ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.roundRect(px+pad*2,py+pad*2,size-pad*2,Math.max(2,cellSize*.16),cellSize*.05);ctx.fill();
+      ctx.fillStyle='rgba(0,0,0,.20)';ctx.fillRect(px+pad*2,py+cellSize*.78,size-pad*2,cellSize*.12);
+    }
     ctx.restore();
   }
 

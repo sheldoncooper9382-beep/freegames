@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Pong – Neon Glass</title>
   <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="../shared/legacy.css">
 </head>
-<body>
+<body class="modern-legacy" data-legacy="pong">
+<a class="arcade-home" href="../../index.html" aria-label="Back to all games">← All games</a>
+<script>document.body.dataset.edition = new URLSearchParams(location.search).get("edition") || "";</script>
   <div class="bg">
     <div class="blob b1"></div>
     <div class="blob b2"></div>

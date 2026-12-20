@@ -7,8 +7,11 @@
   <title>Glass Slide Puzzle</title>
   <meta name="description" content="A premium glassmorphic sliding puzzle (15-puzzle) with keyboard + touch controls." />
   <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="../shared/legacy.css">
 </head>
-<body>
+<body class="modern-legacy" data-legacy="sliding-puzzle">
+<a class="arcade-home" href="../../index.html" aria-label="Back to all games">← All games</a>
+<script>document.body.dataset.edition = new URLSearchParams(location.search).get("edition") || "";</script>
   <div class="bg">
     <div class="orb o1" aria-hidden="true"></div>
     <div class="orb o2" aria-hidden="true"></div>

@@ -810,10 +810,14 @@
     ctx.stroke();
 
     const g = ctx.createRadialGradient(-r*0.2, -r*0.2, r*0.2, 0, 0, r*1.2);
-    g.addColorStop(0, "rgba(255,255,255,.08)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
+    g.addColorStop(0, "#d5ba9c");
+    g.addColorStop(.5,"#88786f");
+    g.addColorStop(1, "#3c4051");
     ctx.fillStyle = g;
-    ctx.fill();
+    ctx.fill();ctx.save();ctx.clip();ctx.shadowBlur=0;
+    for(let i=0;i<5;i++){const px=Math.sin(i*7.6)*r*.48,py=Math.cos(i*5.1)*r*.48,rr=r*(.12+i*.02);
+      ctx.fillStyle='#242b3e88';ctx.beginPath();ctx.ellipse(px,py,rr,rr*.7,i,0,TAU);ctx.fill();ctx.strokeStyle='#ead5b34d';ctx.stroke();
+    }ctx.restore();
 
     ctx.shadowBlur = 0;
     ctx.restore();
@@ -846,7 +850,8 @@
       ctx.shadowColor = "rgba(120,180,255,.55)";
       ctx.shadowBlur = 18;
     }
-    ctx.stroke();
+    const hull=ctx.createLinearGradient(0,-R,0,R);hull.addColorStop(0,'#eaf5fa');hull.addColorStop(.45,'#91bdc9');hull.addColorStop(1,'#314b69');ctx.fillStyle=hull;ctx.fill();ctx.stroke();
+    ctx.fillStyle='#71edcf';ctx.beginPath();ctx.moveTo(-R*.7,-R*.22);ctx.lineTo(-R*1.35,0);ctx.lineTo(-R*.7,R*.22);ctx.fill();
 
     ctx.beginPath();
     ctx.arc(2, 0, 3.2, 0, TAU);
@@ -871,6 +876,7 @@
     ctx.translate(sx, sy);
 
     ctx.clearRect(0, 0, w, h);
+    const neb=ctx.createRadialGradient(w*.72,h*.2,0,w*.72,h*.2,Math.max(w,h)*.65);neb.addColorStop(0,'#2f4d66');neb.addColorStop(.55,'#162d46');neb.addColorStop(1,'#0b1525');ctx.fillStyle=neb;ctx.fillRect(0,0,w,h);
 
     for (const s of state.stars) {
       s.ph += 0.012;

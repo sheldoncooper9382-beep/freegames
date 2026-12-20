@@ -13,6 +13,18 @@ function main() {
     let gameManager = GameManager.getInstance();
     let inputManager = InputManager.getInstance();
     let renderer = Renderer.getInstance();
+    const flight = document.getElementById('touch-flight');
+    for (const button of flight.querySelectorAll('button')) {
+        let pressed = null;
+        function release(){if(pressed!==null){window.dispatchEvent(new KeyboardEvent('keyup',{key:pressed}));pressed=null;}}
+        button.addEventListener('pointerdown',event=>{
+            event.preventDefault();button.setPointerCapture(event.pointerId);
+            pressed=InputManager.controls[button.dataset.flight];
+            window.dispatchEvent(new KeyboardEvent('keydown',{key:pressed}));
+        });
+        ['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release));
+        window.addEventListener('blur',release);
+    }
     
     /** @type {FrameRequestCallback} */
     function gameLoop(timeStamp){
@@ -32,6 +44,7 @@ function main() {
         gameManager.tick(elapsedTime);
         ParticleSystem.tick(elapsedTime);
         UIManager.getInstance().tick(elapsedTime);
+        flight.hidden = UIManager.getInstance().inAMenu;
         timeRan += elapsedTime;
     }
     

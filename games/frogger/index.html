@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Frogger Game</title>
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../shared/legacy.css">
 </head>
-<body>
+<body class="modern-legacy" data-legacy="frogger">
+<a class="arcade-home" href="../../index.html" aria-label="Back to all games">← All games</a>
+<script>document.body.dataset.edition = new URLSearchParams(location.search).get("edition") || "";</script>
   <!-- Start Screen Overlay -->
   <div id="startScreen" class="overlay active">
     <h1>Frogger</h1>

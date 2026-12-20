@@ -6,8 +6,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Checkers — Red vs Black (Human / AI)</title>
   <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="../shared/legacy.css">
 </head>
-<body>
+<body class="modern-legacy" data-legacy="checkers">
+<a class="arcade-home" href="../../index.html" aria-label="Back to all games">← All games</a>
+<script>document.body.dataset.edition = new URLSearchParams(location.search).get("edition") || "";</script>
   <div class="bg">
     <div class="orb o1"></div>
     <div class="orb o2"></div>

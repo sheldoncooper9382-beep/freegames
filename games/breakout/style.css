@@ -130,3 +130,12 @@ canvas {
     padding: 0.5rem 1rem;
   }
 }
+body.modern-legacy{min-height:100vh;height:auto;padding:45px 0 20px}
+#gameContainer{max-width:min(94vw,800px)}
+canvas{max-height:76vh;object-fit:contain;background:radial-gradient(ellipse at 40% 20%,#233e56,#121f30);box-shadow:0 16px 35px #0007;border:1px solid #8daab0}
+.overlay{border-radius:16px;padding:16px}
+.overlay h2{text-shadow:none;color:#c9f4e8}
+.overlay button{background:#7be6ca;color:#153b35;box-shadow:0 5px 15px #0005}
+header h1{text-shadow:none}
+#gameContainer{width:min(94vw,800px,calc((100vh - 100px) * 1.3333));max-width:94vw}
+canvas{max-height:none;object-fit:initial}

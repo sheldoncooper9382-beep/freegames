@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const trailLength = 8;
 
   // Brick colors (one per row for variety)
+  const crystal = new URLSearchParams(location.search).get("edition") === "crystal";
   const brickColors = [
     '#ff5c5c', // redish
     '#ffb74d', // orange
@@ -152,26 +153,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Draw the bricks
   function drawBricks() {
-    for (let c = 0; c < brickColumnCount; c++) {
-      for (let r = 0; r < brickRowCount; r++) {
-        const b = bricks[c][r];
-        if (b.status === 1) {
-          ctx.save();
-          // Create gradient for each brick to give depth
-          const grad = ctx.createLinearGradient(b.x, b.y, b.x + b.width, b.y + b.height);
-          grad.addColorStop(0, adjustColor(brickColors[r], 0.1));
-          grad.addColorStop(1, adjustColor(brickColors[r], -0.1));
-          ctx.fillStyle = grad;
-          ctx.fillRect(b.x, b.y, b.width, b.height);
-          // Add slight glow
-          ctx.shadowColor = brickColors[r];
-          ctx.shadowBlur = 10;
-          ctx.shadowOffsetX = 0;
-          ctx.shadowOffsetY = 0;
-          ctx.fillRect(b.x, b.y, b.width, b.height);
-          ctx.restore();
-        }
-      }
+    for(let c=0;c<brickColumnCount;c++)for(let r=0;r<brickRowCount;r++){
+      const b=bricks[c][r];if(b.status!==1)continue;
+      const col=crystal?['#9cddee','#a8b2ee','#bce4db','#b2d9fa','#e9b9df','#f1ddbc'][r%6]:brickColors[r];
+      ctx.save();const grad=ctx.createLinearGradient(b.x,b.y,b.x,b.y+b.height);
+      grad.addColorStop(0,adjustColor(col,.22));grad.addColorStop(.4,col);grad.addColorStop(1,adjustColor(col,-.45));
+      ctx.fillStyle=grad;ctx.shadowColor=col;ctx.shadowBlur=crystal?13:5;
+      ctx.beginPath();ctx.roundRect(b.x,b.y,b.width,b.height,5);ctx.fill();ctx.shadowBlur=0;
+      ctx.strokeStyle='#ffffff70';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle='#ffffff40';ctx.beginPath();ctx.roundRect(b.x+4,b.y+3,b.width-8,Math.max(2,b.height*.18),2);ctx.fill();
+      if(crystal){ctx.fillStyle='#ffffff28';ctx.beginPath();ctx.moveTo(b.x+b.width*.35,b.y);ctx.lineTo(b.x+b.width*.65,b.y);ctx.lineTo(b.x+b.width*.38,b.y+b.height);ctx.lineTo(b.x+b.width*.08,b.y+b.height);ctx.closePath();ctx.fill();}
+      ctx.restore();
     }
   }
 
@@ -183,11 +175,11 @@ document.addEventListener('DOMContentLoaded', () => {
     paddleGrad.addColorStop(0, '#00bfff');
     paddleGrad.addColorStop(1, '#0088ff');
     ctx.fillStyle = paddleGrad;
-    ctx.fillRect(paddleX, height - paddleHeight, paddleWidth, paddleHeight);
+    ctx.beginPath();ctx.roundRect(paddleX,height-paddleHeight,paddleWidth,paddleHeight,5);ctx.fill();
     // Add glow effect
     ctx.shadowColor = '#0af';
     ctx.shadowBlur = 10;
-    ctx.fillRect(paddleX, height - paddleHeight, paddleWidth, paddleHeight);
+    ctx.beginPath();ctx.roundRect(paddleX,height-paddleHeight,paddleWidth,paddleHeight,5);ctx.fill();
     ctx.restore();
   }
 
@@ -252,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Mouse move handler to control paddle
   function mouseMoveHandler(e) {
     const rect = canvas.getBoundingClientRect();
-    const relativeX = e.clientX - rect.left;
+    const relativeX = (e.clientX - rect.left) * width / Math.max(1,rect.width);
     if (relativeX > paddleWidth / 2 && relativeX < width - paddleWidth / 2) {
       paddleX = relativeX - paddleWidth / 2;
     }
@@ -366,7 +358,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Event listeners
   document.addEventListener('keydown', keyDownHandler, false);
   document.addEventListener('keyup', keyUpHandler, false);
-  document.addEventListener('mousemove', mouseMoveHandler, false);
+  canvas.addEventListener('pointermove', mouseMoveHandler);
+  canvas.addEventListener('pointerdown', mouseMoveHandler);
+  canvas.style.touchAction = 'none';
   window.addEventListener('resize', handleResize);
   startButton.addEventListener('click', startGame);
   restartButton.addEventListener('click', startGame);

@@ -449,3 +449,11 @@ h1{ margin:0; font-size: 18px; letter-spacing:.3px;}
   justify-content:flex-end;
   border-top: 1px solid rgba(255,255,255,.12);
 }
+
+/* Wooden board and substantially shaded, turned checker pieces. */
+.square.light{background:repeating-linear-gradient(95deg,#d7c09b 0,#e2cda8 7px,#d8c39e 12px)}
+.square.dark{background:repeating-linear-gradient(95deg,#735c4a 0,#806953 8px,#725a49 14px)}
+.board{border:9px solid #4b3a31;box-shadow:inset 0 2px 8px #0009,0 20px 38px #0005}
+.piece.red{background:radial-gradient(circle at 37% 22%,#efb5aa,#b83842 48%,#6b202c 88%);border:2px solid #661f2b;box-shadow:inset 0 4px 3px #ffe9c960,inset 0 -8px 0 #731e2a,0 5px 7px #25161499}
+.piece.black{background:radial-gradient(circle at 38% 25%,#8593a0,#354050 48%,#141b27 88%);border:2px solid #151e2b;box-shadow:inset 0 4px 2px #c3ddf04a,inset 0 -8px 0 #141b23,0 5px 7px #25161499}
+.piece::before{inset:12%;border:2px solid #ffffff30;box-shadow:inset 0 2px 3px #0005}

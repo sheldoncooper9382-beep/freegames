@@ -405,115 +405,46 @@
   /**
    * Draw each row with different colours depending on its type.
    */
-  function renderBackground() {
-    for (let r = 0; r < ROW_COUNT; r++) {
-      const y = r * CELL_SIZE;
-      // Determine row type
-      let color;
-      if (r === finishRow) {
-        color = '#46331a';
-      } else if (waterRows.includes(r)) {
-        color = '#0a2e5c';
-      } else if (safeRows.includes(r)) {
-        color = '#164d26';
-      } else if (roadRows.includes(r)) {
-        color = '#2a2a2a';
-      } else {
-        // default for start row (grass)
-        color = '#164d26';
-      }
-      ctx.fillStyle = color;
-      ctx.fillRect(0, y, canvas.width, CELL_SIZE);
-      // Add subtle horizontal lines for road rows
-      if (roadRows.includes(r)) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-        ctx.lineWidth = 2;
-        // dashed mid-lane line
-        ctx.setLineDash([10, 15]);
-        ctx.beginPath();
-        ctx.moveTo(0, y + CELL_SIZE / 2);
-        ctx.lineTo(canvas.width, y + CELL_SIZE / 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+  function renderBackground(){
+    for(let r=0;r<ROW_COUNT;r++){
+      const y=r*CELL_SIZE,water=waterRows.includes(r),road=roadRows.includes(r);
+      const g=ctx.createLinearGradient(0,y,0,y+CELL_SIZE);
+      g.addColorStop(0,water?'#275c75':road?'#424c54':r===finishRow?'#8c7853':'#537e48');
+      g.addColorStop(1,water?'#12384d':road?'#303943':r===finishRow?'#655336':'#345c38');
+      ctx.fillStyle=g;ctx.fillRect(0,y,canvas.width,CELL_SIZE);
+      if(road){
+        ctx.strokeStyle='#b3a78b90';ctx.lineWidth=2;ctx.setLineDash([18,18]);ctx.beginPath();ctx.moveTo(0,y+CELL_SIZE-3);ctx.lineTo(canvas.width,y+CELL_SIZE-3);ctx.stroke();ctx.setLineDash([]);
+        for(let x=8;x<canvas.width;x+=31){ctx.fillStyle='#ffffff08';ctx.fillRect(x,y+13,14,2);}
+      }else if(water){
+        ctx.strokeStyle='#a7d3d340';ctx.lineWidth=1;
+        for(let x=0;x<canvas.width;x+=55){let xx=x+(r*17)%30;ctx.beginPath();ctx.moveTo(xx,y+12);ctx.quadraticCurveTo(xx+13,y+7,xx+30,y+12);ctx.stroke();}
+      }else{
+        for(let x=0;x<canvas.width;x+=19){let xx=x+(r*13)%14;ctx.strokeStyle='#8caf6855';ctx.beginPath();ctx.moveTo(xx,y+CELL_SIZE*.65);ctx.lineTo(xx+3,y+CELL_SIZE*.45);ctx.stroke();}
       }
     }
   }
-
-  /**
-   * Draw a log on the canvas.
-   * @param {Object} log
-   */
-  function drawLog(log) {
-    const y = log.row * CELL_SIZE;
-    ctx.fillStyle = '#326fa8';
-    ctx.fillRect(log.x, y + 5, log.width, CELL_SIZE - 10);
-    // Neon glow effect
-    ctx.save();
-    ctx.shadowColor = '#6cb5e3';
-    ctx.shadowBlur = 10;
-    ctx.fillRect(log.x, y + 5, log.width, CELL_SIZE - 10);
+  function drawLog(log){
+    const y=log.row*CELL_SIZE+6,h=CELL_SIZE-12,x=log.x,w=log.width;
+    ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=5;let gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#ab8656');gr.addColorStop(.5,'#815a35');gr.addColorStop(1,'#4b3225');ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.fill();ctx.shadowBlur=0;
+    for(let j=1;j<5;j++){ctx.strokeStyle=j%2?'#c79d6d70':'#3e2a2066';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+8,y+h*j/5);ctx.quadraticCurveTo(x+w*.6,y+h*j/5+3,x+w-8,y+h*j/5);ctx.stroke();}
+    ctx.fillStyle='#caa06a';ctx.beginPath();ctx.ellipse(x+6,y+h/2,5,h*.43,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function drawCar(car){
+    const x=car.x,y=car.row*CELL_SIZE+8,w=car.width,h=CELL_SIZE-16,colors=['#bd5d60','#7ab0c7','#dbbb76','#a68fb8'],col=colors[car.row%4];ctx.save();
+    ctx.fillStyle='#111820';for(let p of [x+7,x+w-15])for(let q of [y-2,y+h-4]){ctx.beginPath();ctx.roundRect(p,q,10,7,3);ctx.fill();}
+    ctx.shadowColor='#10182099';ctx.shadowBlur=5;let gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#f0dcd4');gr.addColorStop(.25,col);gr.addColorStop(1,'#394455');ctx.fillStyle=gr;
+    ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#243b4c';ctx.beginPath();ctx.roundRect(x+w*.28,y+4,w*.45,h-8,5);ctx.fill();ctx.fillStyle='#93bbcf';ctx.fillRect(x+w*.31,y+7,w*.07,h-14);ctx.fillRect(x+w*.62,y+7,w*.07,h-14);
+    ctx.fillStyle='#ffe6a1';ctx.fillRect(x+w-5,y+5,3,6);ctx.fillRect(x+w-5,y+h-11,3,6);ctx.fillStyle='#9e3449';ctx.fillRect(x+2,y+4,3,7);ctx.fillRect(x+2,y+h-11,3,7);ctx.restore();
+  }
+  function drawFrog(){
+    const x=frog.x+CELL_SIZE/2,y=frog.y+CELL_SIZE/2,r=CELL_SIZE*.39;ctx.save();ctx.translate(x,y);
+    ctx.shadowColor='#16281c99';ctx.shadowBlur=5;
+    ctx.strokeStyle='#6eab58';ctx.lineWidth=r*.42;ctx.lineCap='round';for(let side of [-1,1]){ctx.beginPath();ctx.moveTo(side*r*.5,r*.1);ctx.lineTo(side*r*.95,r*.65);ctx.lineTo(side*r*.55,r*.92);ctx.stroke();ctx.beginPath();ctx.moveTo(side*r*.5,-r*.1);ctx.lineTo(side*r*.94,-r*.5);ctx.stroke();}
+    const gr=ctx.createRadialGradient(-r*.3,-r*.3,0,0,0,r);gr.addColorStop(0,'#c2e890');gr.addColorStop(.65,'#6ca850');gr.addColorStop(1,'#356b3c');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,r*.75,r,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    for(let side of [-1,1]){ctx.fillStyle='#bbd98a';ctx.beginPath();ctx.arc(side*r*.45,-r*.68,r*.29,0,Math.PI*2);ctx.fill();ctx.fillStyle='#344b31';ctx.beginPath();ctx.ellipse(side*r*.45,-r*.70,r*.17,r*.1,0,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
-
-  /**
-   * Draw a car on the canvas.
-   * @param {Object} car
-   */
-  function drawCar(car) {
-    const y = car.row * CELL_SIZE;
-    // Assign colours per row for variety
-    const colors = {
-      6: '#b71c1c', // red
-      7: '#e65100', // orange
-      8: '#fdd835', // yellow
-      9: '#ad1457'  // pink
-    };
-    ctx.fillStyle = colors[car.row] || '#888';
-    ctx.fillRect(car.x, y + 8, car.width, CELL_SIZE - 16);
-    // Draw wheels
-    ctx.fillStyle = '#111';
-    const wheelRadius = 6;
-    const wheelY1 = y + CELL_SIZE - 10;
-    const wheelY2 = y + 10;
-    // Four wheels: two front, two back
-    ctx.beginPath();
-    ctx.arc(car.x + 10, wheelY1, wheelRadius, 0, Math.PI * 2);
-    ctx.arc(car.x + car.width - 10, wheelY1, wheelRadius, 0, Math.PI * 2);
-    ctx.arc(car.x + 10, wheelY2, wheelRadius, 0, Math.PI * 2);
-    ctx.arc(car.x + car.width - 10, wheelY2, wheelRadius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  /**
-   * Draw the frog on the canvas.
-   */
-  function drawFrog() {
-    // Compute margin inside cell for better look
-    const margin = 8;
-    const x = frog.x + margin / 2;
-    const y = frog.y + margin / 2;
-    const size = CELL_SIZE - margin;
-    // Frog body
-    ctx.fillStyle = '#00e676';
-    ctx.beginPath();
-    ctx.roundRect(x, y, size, size, 6);
-    ctx.fill();
-    // Frog eyes
-    ctx.fillStyle = '#fff';
-    const eyeRadius = size * 0.12;
-    ctx.beginPath();
-    ctx.arc(x + size * 0.25, y + size * 0.25, eyeRadius, 0, Math.PI * 2);
-    ctx.arc(x + size * 0.75, y + size * 0.25, eyeRadius, 0, Math.PI * 2);
-    ctx.fill();
-    // Pupils
-    ctx.fillStyle = '#000';
-    const pupilRadius = eyeRadius * 0.5;
-    ctx.beginPath();
-    ctx.arc(x + size * 0.25, y + size * 0.25, pupilRadius, 0, Math.PI * 2);
-    ctx.arc(x + size * 0.75, y + size * 0.25, pupilRadius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   // Polyfill for roundRect if not supported (added in Canvas 5.2). Use simple rect instead.
   if (!CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {

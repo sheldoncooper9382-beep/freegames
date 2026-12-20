@@ -2,21 +2,20 @@
 <html>
     <head>
         <meta charset="utf-8">
-        <title>Agalag</title>
+        <title>Agalag · Free Mini Games</title>
         <link rel="icon" type="image/png" href="./images/projectiles/fish.png">
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
 
-        <!--Bootstrap-->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
-        <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN" crossorigin="anonymous"></script>
 
         <link rel="stylesheet" href="./styles.css">
         <script type="module" defer src="./driver.js"></script>
-    </head>
-    <body>
+    <link rel="stylesheet" href="../shared/legacy.css">
+</head>
+    <body class="modern-legacy" data-legacy="galaga">
+<a class="arcade-home" href="../../index.html" aria-label="Back to all games">← All games</a>
+<script>document.body.dataset.edition = new URLSearchParams(location.search).get("edition") || "";</script>
         <div class="master-wrapper">
             <div class="game-container">
                 <canvas id="canvas" width="896" height="1152"></canvas>
@@ -56,6 +55,12 @@
                 </div>
                 <span class="menu-item" id="back-button">Back</span>
             </div>
+        </div>
+        <div class="touch-flight" id="touch-flight" hidden aria-label="Touch flight controls">
+            <button type="button" data-flight="left" aria-label="Move left">←</button>
+            <button type="button" data-flight="fire">Fire</button>
+            <button type="button" data-flight="right" aria-label="Move right">→</button>
+            <button type="button" data-flight="pause">Pause</button>
         </div>
     </body>
 </html>

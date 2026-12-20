@@ -1,0 +1,18 @@
+/* Shared finish for original arcade pages. Scoped to avoid changing gameplay layouts. */
+body.modern-legacy{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 60% 10%,#283b4c 0%,#131d2e 46%,#0c1420 100%);color:#f2f7ff}
+.arcade-home{position:fixed;top:10px;left:10px;z-index:9999;padding:7px 10px;border:1px solid #91b0bf70;background:#111e2dea;color:#c5f5e8;text-decoration:none;border-radius:9px;font:700 12px system-ui;box-shadow:0 4px 12px #0005}
+.arcade-home:hover{background:#244456}.arcade-home:focus-visible{outline:3px solid #8ce5d5;outline-offset:2px}
+body.modern-legacy button:focus-visible,body.modern-legacy select:focus-visible{outline:3px solid #8ce5d5;outline-offset:3px}
+body.modern-legacy .wrap,body.modern-legacy .app,body.modern-legacy .shell,body.modern-legacy .container{padding-top:max(42px, env(safe-area-inset-top, 0px))}
+body.modern-legacy canvas{border-radius:12px}
+body.modern-legacy h1{letter-spacing:-.035em}
+body.modern-legacy .panel,body.modern-legacy .glass,body.modern-legacy .card:not(.outline){border-color:#829eb942}
+body.modern-legacy .btn,body.modern-legacy button{transition:filter .15s ease}
+body.modern-legacy[data-edition=neon]{background:radial-gradient(ellipse at 40% 30%,#391a56,#150c27 50%,#0a1223)}
+body.modern-legacy[data-edition=neon] #board{background:radial-gradient(ellipse at 40% 20%,#24183d,#100d24);box-shadow:0 0 35px #9a69ff77}
+body.modern-legacy[data-edition=cyber]{background:radial-gradient(ellipse at 60% 20%,#1d3b54,#151735 50%,#091124)}
+body.modern-legacy[data-edition=cyber] #board{background:radial-gradient(ellipse at 65% 10%,#243853,#10152d);box-shadow:0 0 28px #5fd9ec72}
+body.modern-legacy[data-edition=crystal]{background:radial-gradient(ellipse at 50% 15%,#36556d,#172338 50%,#101827)}
+body.modern-legacy[data-edition=crystal] canvas{background:radial-gradient(ellipse at 35% 15%,#274c65,#15243c 75%);box-shadow:0 0 24px #a6e1e94d}
+@media(max-width:600px){.arcade-home{top:5px;left:5px;font-size:10px;padding:5px 8px}body.modern-legacy .wrap,body.modern-legacy .app,body.modern-legacy .shell,body.modern-legacy .container{padding-top:32px}}
+@media(prefers-reduced-motion:reduce){body.modern-legacy .orb,body.modern-legacy .blob{animation:none!important}body.modern-legacy button{transition:none!important}}

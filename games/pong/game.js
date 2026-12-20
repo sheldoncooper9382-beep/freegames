@@ -339,11 +339,12 @@
     ctx.clearRect(0, 0, W, H);
 
     const g = ctx.createRadialGradient(W / 2, H / 2, 50, W / 2, H / 2, Math.max(W, H) * 0.7);
-    g.addColorStop(0, "rgba(255,255,255,0.04)");
-    g.addColorStop(1, "rgba(0,0,0,0.22)");
+    g.addColorStop(0, "#244e58");
+    g.addColorStop(1, "#11252f");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
-
+    ctx.strokeStyle='#9fd8cc60';ctx.lineWidth=2;ctx.strokeRect(15,15,W-30,H-30);
+    ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)*.15,0,Math.PI*2);ctx.stroke();
     ctx.save();
     ctx.globalAlpha = 0.35;
     ctx.strokeStyle = "rgba(255,255,255,0.22)";
@@ -374,7 +375,7 @@
     ctx.stroke();
 
     ctx.globalAlpha = 0.75;
-    ctx.fillStyle = tint;
+    const metal=ctx.createLinearGradient(p.x,p.y,p.x+PADDLE_W,p.y);metal.addColorStop(0,"#edf9f5");metal.addColorStop(.35,tint);metal.addColorStop(1,"#274967");ctx.fillStyle=metal;
     roundRect(ctx, p.x + 2, p.y + 2, PADDLE_W - 4, PADDLE_H - 4, r - 2);
     ctx.fill();
 

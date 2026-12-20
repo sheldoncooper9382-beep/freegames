@@ -18,9 +18,10 @@ export class Renderer {
         this.canvas = GameManager.canvas;
         /** @type {CanvasRenderingContext2D} */
         this.ctx = this.canvas.getContext("2d");
-        this.ctx.imageSmoothingEnabled = false;
+        this.ctx.imageSmoothingEnabled = false; // Preserve the existing hand-drawn pixel art.
         this.gameManager = GameManager.getInstance();
         this.bgTimer = 0;
+        this.sceneTime = 0;
         this.songBPMS = 60000 / 112;
         this.songBreakpoint = this.songBPMS;
     }
@@ -70,18 +71,14 @@ export class Renderer {
     }
     
     updateTimeRenderChanges(timeElapsed){
-        let bgImg;
-        if(this.bgTimer < this.songBreakpoint){
-            bgImg = Assets.images.bgImg1.getImage();
-        }
-        else{
-            bgImg = Assets.images.bgImg2.getImage();
-        }
-        if(this.bgTimer >= (this.songBPMS * 2)) this.bgTimer = 0;
-
-        console.log(`time elapsed: ${timeElapsed} bpms: ${this.songBPMS}`);
-        this.bgTimer += timeElapsed;
-        this.ctx.drawImage(bgImg, 0, 0, this.canvas.width, this.canvas.height);
+        this.sceneTime += timeElapsed;
+        this.bgTimer = this.sceneTime % (this.songBPMS*2);
+        const {ctx,canvas}=this,w=canvas.width,h=canvas.height;
+        const grad=ctx.createRadialGradient(w*.73,h*.18,20,w*.73,h*.18,h*.9);
+        grad.addColorStop(0,'#557593');grad.addColorStop(.38,'#253c5e');grad.addColorStop(1,'#121a32');
+        ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+        for(let i=0;i<150;i++){const x=(i*137.13)%w,y=(i*91.87+this.sceneTime*.018)%h;ctx.fillStyle=i%5===0?'#c9eef1':'#9bb0cb88';ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);}
+        ctx.fillStyle='#111f36aa';ctx.fillRect(0,h*.88,w,h*.12);
     }
 
     drawScore(){
@@ -89,7 +86,7 @@ export class Renderer {
         this.ctx.font = ("20px sans-serif");
         this.ctx.fillText(`Score: ${GameManager.getInstance().score}`, this.canvas.width * 0.835, this.canvas.height * 0.945);
 
-        this.ctx.fillStyle = "#c29659";
+        this.ctx.fillStyle = "#e7f7e9";
         this.ctx.font = ("20px sans-serif");
         this.ctx.fillText(`Score: ${GameManager.getInstance().score}`, this.canvas.width * 0.834, this.canvas.height * 0.944);
     }

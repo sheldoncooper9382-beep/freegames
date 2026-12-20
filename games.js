@@ -1,97 +1,34 @@
-let games = [];
-
-const grid = document.getElementById("gamesGrid");
-const searchInput = document.getElementById("searchInput");
-const statsText = document.getElementById("statsText");
-const emptyState = document.getElementById("emptyState");
-const clearBtn = document.getElementById("clearBtn");
-
-function escapeHTML(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+'use strict';
+let games=[],category='All games',favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('freegames-favorites')||'[]'));}catch{}
+const $=id=>document.getElementById(id),grid=$('gamesGrid'),search=$('searchInput'),stats=$('statsText'),filters=$('filters'),empty=$('emptyState');
+const el=(tag,cls,txt,parent)=>{let e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;parent?.append(e);return e;};
+function art(canvas,id,category){
+ const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,s=w/320; c.scale(s,s);const W=320,H=h/s;
+ const palettes={'Arcade':['#142440','#386579','#91f1e0'],'Board & logic':['#362e3a','#685478','#f1c995'],'Cards':['#153e38','#276451','#eace9f'],'Action':['#252d4e','#5a567e','#ffb68c'],'Simulation':['#253f47','#386950','#9ae1bc'],'Skills':['#38334b','#645269','#b9e1fc']};const [dark,mid,bright]=palettes[category]||palettes.Arcade;
+ const grad=c.createLinearGradient(0,0,W,H);grad.addColorStop(0,dark);grad.addColorStop(1,mid);c.fillStyle=grad;c.fillRect(0,0,W,H);
+ function box(x,y,w,h,color,r=5){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,Math.min(r,w/2,h/2));c.fill();}
+ function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+ function disc(x,y,r,col){let l=c.createRadialGradient(x-r*.3,y-r*.4,0,x,y,r);l.addColorStop(0,'#fff8dc');l.addColorStop(.35,col);l.addColorStop(1,dark);dot(x,y,r,l);}
+ function line(x,y,X,Y,col,width=2){c.strokeStyle=col;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();}
+ function txt(t,x,y,size=20,col=bright){c.fillStyle=col;c.font='800 '+size+'px system-ui';c.textAlign='center';c.fillText(t,x,y);}
+ function tile(x,y,color,w=35,h=35){box(x,y+4,w,h,dark,6);box(x,y,w,h,color,6);box(x+3,y+3,w-6,4,'#ffffff55',3);}
+ function ship(x,y,size=26,col=bright){c.save();c.translate(x,y);c.scale(size/26,size/26);c.fillStyle=col;c.beginPath();c.moveTo(0,-25);c.lineTo(20,17);c.lineTo(5,11);c.lineTo(0,20);c.lineTo(-5,11);c.lineTo(-20,17);c.closePath();c.fill();dot(0,-3,6,'#16344a');line(0,19,0,30,'#a9efff',4);c.restore();}
+ const colors=['#72d7c6','#e4ba72','#d886a8','#96a5e5','#e39874'];
+ const seeded=(i)=>((Math.sin(i*47.91+33)*10000)%1+1)%1;
+ for(let i=0;i<48;i++)dot(seeded(i)*W,seeded(i+99)*H,seeded(i+20)*1.3,'#ffffff42');
+ if(['tetris','neon-tetris'].includes(id)){let shapes=[[0,0],[1,0],[2,0],[1,1],[0,3],[1,3],[1,4],[2,4],[3,2],[3,3],[4,3],[4,4]];c.save();c.translate(82,18);c.rotate(-.08);shapes.forEach(([x,y],i)=>tile(x*30,y*29,colors[Math.floor(i/4)],27,26));c.restore();}
+ else if(['snake','cyber-snake'].includes(id)){let pts=[[75,115],[105,115],[135,115],[135,85],[135,55],[165,55],[195,55],[195,85]];for(let i=0;i<pts.length-1;i++)line(...pts[i],...pts[i+1],colors[0],25);for(let p of pts)disc(...p,14,id==='cyber-snake'?'#a497ef':'#80c794');dot(191,78,3,dark);dot(200,78,3,dark);disc(250,110,11,'#eb8b79');}
+ else if(['pong','breakout','glass-breakout'].includes(id)){if(id==='pong'){line(160,12,160,H-12,'#bbd8e45c',2);tile(45,56,colors[0],13,65);tile(260,85,colors[3],13,65);disc(180,65,12,'#c4e9f4');line(126,100,170,72,'#ffffff55',3);}else{for(let r=0;r<3;r++)for(let x=0;x<7;x++)tile(23+x*39,23+r*29,colors[r],35,24);disc(193,123,9,'#d7f4ff');tile(115,H-27,colors[0],83,12);}}
+ else if(['asteroids','space-invaders','galaga','top-down-shooter','bullet-hell','missile-command'].includes(id)){disc(258,33,36,'#719db8');ship(162,H*.7,30);for(let i=0;i<5;i++){let x=42+i*59,y=24+seeded(i+7)*53;if(id==='asteroids'){c.save();c.translate(x,y);c.fillStyle=colors[1];c.beginPath();for(let j=0;j<7;j++){let a=j/7*Math.PI*2,rr=12+seeded(i+j)*12;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fill();dot(-3,-2,5,'#615546');c.restore();}else{ship(x,y,14,colors[2]);line(x,y+18,x,y+27,'#ffcfaa',3);}}if(id==='missile-command'){for(let i=0;i<5;i++)box(i*64+8,H-22,48,18,'#7596a1');}}
+ else if(['frogger','endless-runner','tower-defense','pacman'].includes(id)){for(let r=0;r<5;r++)box(0,r*H/5,W,H/5,r%2?'#425b60':'#456a58',0);if(id==='pacman'){for(let r=0;r<4;r++)for(let x=0;x<8;x++)if((x+r)%3===0)tile(x*39+5,r*39+7,'#7c9b82',32,30);else dot(x*39+22,r*39+20,4,'#ffe29a');disc(162,90,14,'#98f2cd');}else if(id==='tower-defense'){line(0,42,110,42,'#c2ab84',25);line(110,42,110,125,'#c2ab84',25);line(110,125,320,125,'#c2ab84',25);for(let x of [45,175,250])disc(x,80,18,'#a9cdd0');}else{for(let x of [35,140,250])tile(x,58,colors[1],55,24);for(let x of [85,220])tile(x,114,colors[2],42,21);disc(174,92,13,'#82d99a');}}
+ else if(['solitaire','blackjack','poker','uno','memory'].includes(id)){for(let i=0;i<4;i++){c.save();c.translate(85+i*50,83);c.rotate((i-1.5)*.13);box(-30,-48,60,92,id==='uno'?colors[i]:id==='memory'?'#477599':'#fcf7e8',8);txt(id==='uno'?i+2:id==='memory'?'◇':['♠','♥','♦','♣'][i],0,10,32,id==='uno'||id==='memory'?'#fff':i===1||i===2?'#b34551':'#273347');c.restore();}}
+ else if(['chess','checkers','connect-four','sudoku','minesweeper','2048','sliding-puzzle','match-3','wordle'].includes(id)){let n=id==='connect-four'?7:5,D=n===7?23:28,start=(W-n*D)/2;for(let y=0;y<4;y++)for(let x=0;x<n;x++){let X=start+x*D,Y=22+y*D; if(id==='chess'||id==='checkers'){box(X,Y,D,D,(x+y)%2?'#586b77':'#e0c59b',0);if(y===0||y===3){if(id==='chess')txt(['♜','♞','♝','♛','♚'][x],X+D/2,Y+D*.8,23,y?'#17242c':'#fff3d4');else disc(X+D/2,Y+D/2,11,y?'#bb5b62':'#e4c5a3');}}else if(id==='connect-four'){box(X,Y,D,D,'#476c9c',4);disc(X+D/2,Y+D/2,9,y===3||seeded(x+y*7)>.6?(x+y)%2?'#df795c':'#f4d07c':'#23334c');}else{let col=colors[(x+y*2)%colors.length];tile(X,Y,col,D-3,D-3);txt(id==='match-3'?['◆','●','▲','✦','⬟'][x]:id==='wordle'?'VAULT'[x]:id==='2048'?2**(1+(x+y)%6):id==='minesweeper'?((x+y)%5===0?'⚑':(x+y)%3+1):y*5+x+1,X+D/2-1,Y+D*.72,12,'#233746');}}}
+ else if(category==='Simulation'){for(let i=0;i<5;i++){let hi=36+i*19;tile(55+i*44,H-25-hi,colors[i],35,hi);txt('↑',72+i*44,H-33-hi,16);}disc(160,38,22,'#d3e0a3');txt(id==='idle-miner'?'⛏':id==='idle-factory'?'⚙':'⚡',160,46,24,dark);}
+ else{for(let r=0;r<3;r++)for(let x=0;x<7;x++){tile(34+x*36,31+r*33,colors[(r+x)%5],31,28);txt(id==='reaction-time'?'●':id==='trivia'?'?':'QWERTYU'[x],49+x*36,52+r*33,17,dark);}}
 }
-
-function render(list) {
-  grid.innerHTML = "";
-
-  list.forEach(game => {
-    const card = document.createElement("div");
-    card.className = "game-card";
-    card.tabIndex = 0;
-
-    card.addEventListener("click", () => (location.href = game.path));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") location.href = game.path;
-    });
-
-    card.innerHTML = `
-      <div class="game-icon" aria-hidden="true">${game.icon || "🎮"}</div>
-      <div class="game-title">${escapeHTML(game.title || "Untitled")}</div>
-      <div class="game-desc">${escapeHTML(game.description || "")}</div>
-    `;
-
-    grid.appendChild(card);
-  });
-
-  const total = games.length;
-  const shown = list.length;
-  if (statsText) statsText.textContent = `${shown} / ${total} games`;
-
-  const isEmpty = shown === 0;
-  if (emptyState) emptyState.hidden = !isEmpty;
-  grid.style.display = isEmpty ? "none" : "grid";
-}
-
-function applySearch() {
-  const q = (searchInput?.value || "").trim().toLowerCase();
-  const filtered = games.filter(g => {
-    const t = (g.title || "").toLowerCase();
-    const d = (g.description || "").toLowerCase();
-    return t.includes(q) || d.includes(q);
-  });
-  render(filtered);
-}
-
-async function loadGames() {
-  try {
-    // If games.json is next to index.html, this is correct:
-    // - root/index.html -> fetch("games.json")
-    // - root/games.json exists
-    const res = await fetch("games.json", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status} loading games.json`);
-
-    const data = await res.json();
-    if (!Array.isArray(data)) throw new Error("games.json must be an array");
-
-    games = data;
-    render(games);
-  } catch (err) {
-    console.error(err);
-    // graceful fallback UI:
-    games = [];
-    render([]);
-    if (statsText) statsText.textContent = "0 / 0 games";
-    if (emptyState) {
-      emptyState.hidden = false;
-      emptyState.textContent = "Could not load games.json. Check file path + JSON format.";
-    }
-  }
-}
-
-// Wire up events
-if (searchInput) searchInput.addEventListener("input", applySearch);
-
-if (clearBtn) {
-  clearBtn.addEventListener("click", () => {
-    if (searchInput) searchInput.value = "";
-    applySearch();
-    searchInput?.focus();
-  });
-}
-
-// Start
-loadGames();
+function addCard(game){const id=game.path.split('/')[1];let card=el('article','game-card','',grid);let a=el('a','','',card);a.href=game.path;a.setAttribute('aria-label','Play '+game.title);let cover=el('canvas','thumb','',a);cover.width=640;cover.height=346;cover.setAttribute('aria-hidden','true');art(cover,id,game.category);let body=el('div','game-body','',a);el('div','game-title',game.title,body);el('div','game-desc',game.description,body);let meta=el('div','game-meta','',body);el('span','',game.category,meta);el('span','play-label','Play →',meta);let fav=el('button','favorite',favorites.has(id)?'★':'☆',card);fav.type='button';fav.setAttribute('aria-label','Favorite '+game.title);fav.setAttribute('aria-pressed',favorites.has(id));fav.addEventListener('click',()=>{favorites.has(id)?favorites.delete(id):favorites.add(id);try{localStorage.setItem('freegames-favorites',JSON.stringify([...favorites]));}catch{};if(category==='Favorites')render();else{fav.textContent=favorites.has(id)?'★':'☆';fav.setAttribute('aria-pressed',favorites.has(id));}});}
+function render(){let q=search.value.trim().toLowerCase(),list=games.filter(g=>(category==='All games'||category===g.category||category==='Favorites'&&favorites.has(g.path.split('/')[1]))&&[g.title,g.description,g.category,g.icon].join(' ').toLowerCase().includes(q));grid.replaceChildren();list.forEach(addCard);stats.textContent=list.length+' of '+games.length+' games';empty.hidden=list.length>0;grid.hidden=!list.length;[...filters.children].forEach(b=>{b.classList.toggle('active',b.textContent===category);b.setAttribute('aria-pressed',b.textContent===category);});}
+function clear(){search.value='';category='All games';render();}
+search.addEventListener('input',render);$('clearBtn').addEventListener('click',clear);
+art($('heroArt'),'asteroids','Arcade');
+fetch('games.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(data=>{games=data;['All games','Favorites',...new Set(games.map(g=>g.category))].forEach(x=>{let b=el('button','',x,filters);b.addEventListener('click',()=>{category=x;render();});});render();}).catch(err=>{console.error(err);stats.textContent='Catalog could not load.';empty.hidden=false;$('emptyMessage').textContent='Please reload the page to try again.';});

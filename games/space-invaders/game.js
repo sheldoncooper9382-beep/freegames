@@ -283,7 +283,7 @@
       // Left wing tip
       ctx.lineTo(x0, y0 + h * 0.7);
       ctx.closePath();
-      ctx.fill();
+      const hull=ctx.createLinearGradient(x0,y0,x0+w,y0+h);hull.addColorStop(0,'#f0fbff');hull.addColorStop(.4,colorblind?'#ffff66':'#85d7cb');hull.addColorStop(1,'#3f638c');ctx.fillStyle=hull;ctx.fill();ctx.strokeStyle='#d7edf0';ctx.lineWidth=1;ctx.stroke();
       // Draw cockpit window
       ctx.fillStyle = colorblind ? '#ff00ff' : '#003355';
       ctx.fillRect(x0 + w * 0.4, y0 + h * 0.3, w * 0.2, h * 0.2);
@@ -358,8 +358,9 @@
       const y = this.y + wiggleY;
       const w = this.width;
       const h = this.height;
-      // Draw head (oval)
-      ctx.fillStyle = this.baseColor;
+      // Sculpted original drone chassis and illuminated visor.
+      const metal=ctx.createLinearGradient(x,y,x+w,y+h);metal.addColorStop(0,'#f6ebd3');metal.addColorStop(.35,this.baseColor);metal.addColorStop(1,'#37475f');
+      ctx.fillStyle = metal;
       ctx.beginPath();
       ctx.ellipse(x + w * 0.5, y + h * 0.25, w * 0.25, h * 0.15, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -367,15 +368,10 @@
       ctx.fillStyle = '#000';
       ctx.fillRect(x + w * 0.35, y + h * 0.2, w * 0.08, h * 0.08);
       ctx.fillRect(x + w * 0.57, y + h * 0.2, w * 0.08, h * 0.08);
-      // Body
-      ctx.fillStyle = this.baseColor;
-      ctx.fillRect(x + w * 0.1, y + h * 0.4, w * 0.8, h * 0.35);
-      // Arms
-      ctx.fillRect(x, y + h * 0.45, w * 0.1, h * 0.25);
-      ctx.fillRect(x + w * 0.9, y + h * 0.45, w * 0.1, h * 0.25);
-      // Legs
-      ctx.fillRect(x + w * 0.25, y + h * 0.8, w * 0.15, h * 0.25);
-      ctx.fillRect(x + w * 0.6, y + h * 0.8, w * 0.15, h * 0.25);
+      ctx.fillStyle=metal;ctx.beginPath();ctx.roundRect(x+w*.08,y+h*.37,w*.84,h*.48,6);ctx.fill();
+      ctx.fillStyle='#102b45';ctx.beginPath();ctx.roundRect(x+w*.24,y+h*.47,w*.52,h*.22,3);ctx.fill();
+      ctx.fillStyle=this.baseColor;ctx.fillRect(x+w*.33,y+h*.53,w*.34,h*.07);
+      ctx.fillStyle='#9eb7d0';ctx.beginPath();ctx.roundRect(x+w*.13,y+h*.74,w*.17,h*.18,2);ctx.fill();ctx.beginPath();ctx.roundRect(x+w*.70,y+h*.74,w*.17,h*.18,2);ctx.fill();
       // Shield outline for elite aliens
       if (this.shield > 0) {
         ctx.strokeStyle = colorblind ? '#ff00ff' : '#ffffff';
@@ -1027,8 +1023,8 @@
   function drawBackground() {
     // Draw gradient nebula
     const grad = ctx.createRadialGradient(WIDTH/2, HEIGHT * 0.2, 0, WIDTH/2, HEIGHT * 0.2, HEIGHT * 0.8);
-    grad.addColorStop(0, colorblind ? '#001133' : '#000022');
-    grad.addColorStop(1, colorblind ? '#000011' : '#000008');
+    grad.addColorStop(0, colorblind ? '#001133' : '#263b59');
+    grad.addColorStop(1, colorblind ? '#000011' : '#080f20');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     // Draw stars far (slow speed)

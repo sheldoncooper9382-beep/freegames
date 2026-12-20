@@ -12,7 +12,8 @@
   const MAX_SPEED = 60;             // minimum interval cap
 
   // Colors for snake and food
-  const SNAKE_COLOR = { start: '#5aff72', end: '#32b84a' };
+  const cyber = new URLSearchParams(location.search).get('edition') === 'cyber';
+  const SNAKE_COLOR = cyber ? { start:'#94eaff', end:'#6d63ca' } : { start:'#b6e783',end:'#338a60' };
   const FOOD_COLOR  = { start: '#ff6b6b', end: '#c91e42' };
 
   const OPPOSITES = {
@@ -216,73 +217,16 @@
   }
 
   // Pac-Man style chomping head
-  function drawPacmanHead(ctx, x, y, cellSize, time) {
-    const px = x * cellSize;
-    const py = y * cellSize;
-    const cx = px + cellSize / 2;
-    const cy = py + cellSize / 2;
-    const r = cellSize * 0.46;
-
-    // mouth oscillates between small and wide
-    const open = 0.18 + 0.22 * ((Math.sin(time * 0.02) + 1) / 2); // radians
-
-    let startA = 0;
-    let endA = Math.PI * 2;
-
-    switch (direction) {
-      case 'ArrowRight':
-        startA = open;
-        endA = (Math.PI * 2) - open;
-        break;
-      case 'ArrowLeft':
-        startA = Math.PI + open;
-        endA = (Math.PI * 3) - open;
-        break;
-      case 'ArrowUp':
-        startA = (Math.PI * 1.5) + open;
-        endA = (Math.PI * 3.5) - open;
-        break;
-      case 'ArrowDown':
-        startA = (Math.PI * 0.5) + open;
-        endA = (Math.PI * 2.5) - open;
-        break;
-    }
-
-    // gradient fill
-    const gradient = ctx.createLinearGradient(px, py, px, py + cellSize);
-    gradient.addColorStop(0, SNAKE_COLOR.start);
-    gradient.addColorStop(1, SNAKE_COLOR.end);
-
-    ctx.save();
-    ctx.fillStyle = gradient;
-    ctx.shadowColor = SNAKE_COLOR.end + '88';
-    ctx.shadowBlur = 14;
-
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, startA, endA, false);
-    ctx.closePath();
-    ctx.fill();
-
-    // subtle cell border
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.strokeRect(px, py, cellSize, cellSize);
-
-    // eye (direction-aware-ish)
-    const eyeOffset = cellSize * 0.14;
-    let ex = cx;
-    let ey = cy;
-    if (direction === 'ArrowRight') { ex = cx + eyeOffset; ey = cy - eyeOffset; }
-    if (direction === 'ArrowLeft')  { ex = cx - eyeOffset; ey = cy - eyeOffset; }
-    if (direction === 'ArrowUp')    { ex = cx + eyeOffset; ey = cy - eyeOffset; }
-    if (direction === 'ArrowDown')  { ex = cx + eyeOffset; ey = cy + eyeOffset * 0.2; }
-
-    ctx.fillStyle = 'rgba(10,10,10,0.75)';
-    ctx.beginPath();
-    ctx.arc(ex, ey, cellSize * 0.06, 0, Math.PI * 2);
-    ctx.fill();
-
+  // Original rounded snake head with direction-aware eyes.
+  function drawPacmanHead(ctx,x,y,cellSize,time){
+    const cx=(x+.5)*cellSize,cy=(y+.5)*cellSize,r=cellSize*.48;
+    const angle={ArrowRight:0,ArrowDown:Math.PI/2,ArrowLeft:Math.PI,ArrowUp:-Math.PI/2}[direction]||0;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
+    const gr=ctx.createRadialGradient(-r*.2,-r*.35,1,0,0,r*1.3);
+    gr.addColorStop(0,SNAKE_COLOR.start);gr.addColorStop(1,SNAKE_COLOR.end);ctx.fillStyle=gr;
+    ctx.shadowColor=SNAKE_COLOR.end;ctx.shadowBlur=8;ctx.beginPath();ctx.ellipse(0,0,r,r*.88,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    for(const side of [-1,1]){ctx.fillStyle='#f7fbdd';ctx.beginPath();ctx.ellipse(r*.30,side*r*.48,r*.28,r*.24,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#11262b';ctx.beginPath();ctx.arc(r*.43,side*r*.48,r*.12,0,Math.PI*2);ctx.fill();}
+    ctx.strokeStyle='#273b31';ctx.lineWidth=Math.max(1,r*.08);ctx.beginPath();ctx.moveTo(r*.83,-r*.16);ctx.quadraticCurveTo(r*.6,0,r*.83,r*.16);ctx.stroke();
     ctx.restore();
   }
 
@@ -313,7 +257,11 @@
     }
 
     // food
-    drawCell(ctx, food.x, food.y, cellSize, FOOD_COLOR);
+    const fx=(food.x+.5)*cellSize,fy=(food.y+.5)*cellSize,fr=cellSize*.38;
+    const fg=ctx.createRadialGradient(fx-fr*.3,fy-fr*.4,0,fx,fy,fr);
+    fg.addColorStop(0,'#ffdfaf');fg.addColorStop(.35,FOOD_COLOR.start);fg.addColorStop(1,FOOD_COLOR.end);
+    ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,fr,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#b9e698';ctx.beginPath();ctx.ellipse(fx+fr*.2,fy-fr*.8,fr*.34,fr*.13,-.7,0,Math.PI*2);ctx.fill();
 
     // snake
     for (let i = 0; i < snake.length; i++) {

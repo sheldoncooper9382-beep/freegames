@@ -159,3 +159,13 @@ button {
 .confetti:nth-child(3n) { width: 8px; height: 12px; }
 .confetti:nth-child(4n) { width: 12px; height: 8px; }
 .confetti:nth-child(5n) { width: 6px; height: 16px; }
+
+/* Felt and card stock, retaining the repository's playing-card artwork. */
+body.modern-legacy[data-legacy=solitaire]{height:auto;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#246b51,#153c35 65%,#102b2a);font-family:system-ui,sans-serif;font-size:clamp(10px,1.6vw,20px);padding-top:42px}
+h1{font-size:clamp(1.6rem,4vw,3rem);color:#e5edda;margin-bottom:10px}
+#game-board{padding:clamp(5px,2vw,20px);border:7px solid #756042;background:radial-gradient(ellipse,#276940,#174732);border-radius:17px;box-shadow:inset 0 0 27px #0007,0 15px 40px #0004}
+#game-board .card:not(.outline){border-radius:7px;border:1px solid #e9e6d9;background-color:#f8f5e9;box-shadow:0 5px 10px #0005}
+#game-board .card.outline{border:2px dashed #b0cbbb6b;border-radius:7px;background:#193d2b66;box-shadow:inset 0 2px 6px #11291d66}
+footer{width:min(94vw,700px);align-items:center;color:#edf3df;gap:10px}
+#resetButton{width:auto;padding:8px 14px;font:600 14px system-ui;border-radius:7px;border:1px solid #99c6aa;background:#356e51;cursor:pointer}
+@media(max-width:600px){#game-board .card{margin:2px;width:11vw;height:15.13vw}#game-board{padding:6px}#bottomRow{margin-bottom:29vh}}

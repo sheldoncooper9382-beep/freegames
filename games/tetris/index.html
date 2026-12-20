@@ -5,12 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Premium Tetris</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../shared/legacy.css">
 </head>
-<body>
+<body class="modern-legacy" data-legacy="tetris">
+<a class="arcade-home" href="../../index.html" aria-label="Back to all games">← All games</a>
+<script>document.body.dataset.edition = new URLSearchParams(location.search).get("edition") || "";</script>
   <div class="background" aria-hidden="true"></div>
   <div class="container">
     <div class="play-area">
@@ -67,5 +67,6 @@
     </div>
   </div>
   <script defer src="game.js"></script>
+<script>if(document.body.dataset.edition){document.title="Neon Blocks";const h=document.querySelector('h1');if(h)h.textContent="Neon Blocks";}</script>
 </body>
 </html>

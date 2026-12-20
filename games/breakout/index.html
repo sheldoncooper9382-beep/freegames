@@ -6,9 +6,11 @@
   <title>Modern Breakout Game</title>
   <link rel="stylesheet" href="style.css" />
   <!-- Google Fonts for a modern look -->
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/legacy.css">
 </head>
-<body>
+<body class="modern-legacy" data-legacy="breakout">
+<a class="arcade-home" href="../../index.html" aria-label="Back to all games">← All games</a>
+<script>document.body.dataset.edition = new URLSearchParams(location.search).get("edition") || "";</script>
   <div id="gameContainer">
     <header>
       <h1>Breakout</h1>
@@ -31,5 +33,6 @@
     </div>
   </div>
   <script src="script.js"></script>
+<script>if(document.body.dataset.edition){document.title="Crystal Bricks";const h=document.querySelector('h1');if(h)h.textContent="Crystal Bricks";}</script>
 </body>
 </html>
